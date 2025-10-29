@@ -3,7 +3,6 @@ import typing
 import pyxel
 from PIL import Image, PyAccess
 
-
 def convert_image_to_pyxel_icon_data(image: Image) -> typing.List[str]:
     """
     Convert the supplied Pillow Image data into the format required for the pyxel.icon() method.
@@ -89,3 +88,6 @@ def convert_rgb_colour_to_pyxel_colour(red: int, green: int, blue: int) -> str:
             closest_colour = f"{i:x}"
             closest_colour_dist = colour_dist
     return closest_colour
+
+
+

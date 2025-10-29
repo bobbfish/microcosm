@@ -5,6 +5,7 @@ from copy import deepcopy
 
 import pyxel
 
+from source.networking.share_file import FileSenderApp
 from source.display.board import Board
 from source.networking.client import dispatch_event, get_identifier
 from source.networking.events import CreateEvent, EventType, QueryEvent, LeaveEvent, JoinEvent, InitEvent, \
@@ -34,9 +35,9 @@ def on_key_arrow_down(game_controller: GameController, game_state: GameState, is
     :param game_state: The current GameState object.
     :param is_ctrl_key: Whether the CTRL key has also been pressed.
     """
-    if game_state.on_menu:
+    if game_state.on_menu and not game_controller.menu.viewing_stats:
         game_controller.menu.navigate(down=True)
-    elif game_state.game_started:
+    elif game_state.game_started and not game_controller.menu.viewing_stats:
         if game_state.board.overlay.is_constructing():
             game_state.board.overlay.navigate_constructions(down=True)
         elif game_state.board.overlay.is_blessing():
@@ -68,9 +69,10 @@ def on_key_arrow_up(game_controller: GameController, game_state: GameState, is_c
     :param game_state: The current GameState object.
     :param is_ctrl_key: Whether the CTRL key has also been pressed.
     """
-    if game_state.on_menu:
+
+    if game_state.on_menu and not game_controller.menu.viewing_stats:
         game_controller.menu.navigate(up=True)
-    elif game_state.game_started:
+    elif game_state.game_started and not game_controller.menu.viewing_stats:
         if game_state.board.overlay.is_constructing():
             game_state.board.overlay.navigate_constructions(down=False)
         elif game_state.board.overlay.is_blessing():
@@ -93,6 +95,10 @@ def on_key_arrow_up(game_controller: GameController, game_state: GameState, is_c
                 game_state.map_pos = game_state.map_pos[0], clamp(game_state.map_pos[1] - 5, -1, 69)
             else:
                 game_state.map_pos = game_state.map_pos[0], clamp(game_state.map_pos[1] - 1, -1, 69)
+
+    elif game_controller.menu.viewing_stats:
+        FileSenderApp()
+
 
 
 def on_key_arrow_left(game_controller: GameController, game_state: GameState, is_ctrl_key: bool):
@@ -298,9 +304,11 @@ def on_key_return(game_controller: GameController, game_state: GameState):
                                    MultiplayerStatus.GLOBAL if game_controller.menu.upnp_enabled
                                    else MultiplayerStatus.LOCAL)
                 case MainMenuOption.STATISTICS:
+                    #MYNEW when pressing statistics it enters here.
                     game_controller.menu.viewing_stats = True
                     game_controller.menu.player_stats = get_stats()
                 case MainMenuOption.ACHIEVEMENTS:
+                    #MYNEW when pressing achievements it enters here.
                     game_controller.menu.viewing_achievements = True
                     game_controller.menu.player_stats = get_stats()
                 case MainMenuOption.WIKI:

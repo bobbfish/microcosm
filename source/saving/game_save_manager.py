@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dill
 import json
 import os
 import pathlib
@@ -353,3 +354,48 @@ def get_saves(save_files: Optional[List[str]] = None, multi: bool = False) -> Li
     save_details: List[SaveDetails] = \
         [inflate_save_details(f, f.startswith(AUTOSAVE_PREFIX) or f.endswith("(auto)")) for f in save_files]
     return [s for s in save_details if s.multiplayer == multi or s.multiplayer is None]
+
+
+
+
+def save_valid_token(token,url):
+    save_file = os.path.join(SAVES_DIR, "token_data_for_stats_server.dill")
+    #in the future the dill file could be used in order to transfer the data and the tools used to handle it
+    # we take a dill file in order to include some helpers for the server
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    base_dir = os.path.dirname(__file__)  # directory of this Python file
+    dill_file = os.path.join(base_dir, "data_management.dill")  # same folder
+
+    with open(dill_file, "rb") as f:
+        bundle = dill.load(f)
+
+    #bundle = {}  # start with empty dict if file doesn't exist
+    print(str(bundle))
+    extract_address_from_url = bundle["extract_address_from_url"]
+    token_resolver = bundle["token_resolver"]
+
+    data = {
+        "Token": token_resolver(token),
+        "Url": str(url),
+        "Address": str(extract_address_from_url(url)),
+        "Time of write": str(current_time)
+    }
+
+    bundle["data"] = data
+    with open(save_file, "wb") as f:
+        dill.dump(bundle, f)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
